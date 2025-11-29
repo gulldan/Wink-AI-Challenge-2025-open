@@ -1,0 +1,627 @@
+syntax = "proto3";
+package wink.v1;
+
+service TaskService {
+  rpc ParseDocument (ParseRequest) returns (ParseReply);
+  rpc GetTask (GetTaskRequest) returns (Task);
+  rpc ListTasks (ListTasksRequest) returns (ListTasksReply);
+  rpc ListScenes (ListScenesRequest) returns (ListScenesReply);
+  rpc ListFrames (ListFramesRequest) returns (ListFramesReply);
+  rpc SelectScene (SelectSceneRequest) returns (Task);
+  rpc RateQuality (RateQualityRequest) returns (Scene);
+  rpc CreateFrame (CreateFrameRequest) returns (Frame);
+  rpc InsertIntermediateFrame (InsertIntermediateFrameRequest) returns (Frame);
+  rpc UpdateFrameMeta (UpdateFrameMetaRequest) returns (Frame);
+  rpc ReorderFrames (ReorderFramesRequest) returns (ListFramesReply);
+  rpc ListFrameComments (ListFrameCommentsRequest) returns (ListFrameCommentsReply);
+  rpc CreateFrameComment (CreateFrameCommentRequest) returns (FrameComment);
+  rpc DeleteFrameComment (DeleteFrameCommentRequest) returns (DeleteFrameCommentReply);
+  rpc EditFrame (EditFrameRequest) returns (FrameJob);
+  rpc AnimateFrame (AnimateFrameRequest) returns (FrameJob);
+  rpc GetFrameJob (GetFrameJobRequest) returns (FrameJob);
+  rpc ListFrameJobs (ListFrameJobsRequest) returns (ListFrameJobsReply);
+  rpc ListFrameJobEvents (ListFrameJobEventsRequest) returns (ListFrameJobEventsReply);
+  rpc CreateExportJob (CreateExportJobRequest) returns (ExportJob);
+  rpc GetExportJob (GetExportJobRequest) returns (ExportJob);
+  rpc ListExportJobs (ListExportJobsRequest) returns (ListExportJobsReply);
+  rpc DownloadExport (DownloadExportRequest) returns (DownloadExportReply);
+  rpc UpdateSceneEntities (UpdateSceneEntitiesRequest) returns (Scene);
+  rpc BatchUpdateShots (BatchUpdateShotsRequest) returns (BatchUpdateShotsReply);
+  rpc ListSceneAudit (ListSceneAuditRequest) returns (ListSceneAuditReply);
+  rpc ListShotAudit (ListShotAuditRequest) returns (ListShotAuditReply);
+  rpc ListJobs (ListJobsRequest) returns (ListJobsReply);
+  rpc GetJob (GetJobRequest) returns (Job);
+  rpc RequestGeneration (RequestGenerationRequest) returns (Generation);
+  rpc GetGenerations (GetGenerationsRequest) returns (GetGenerationsReply);
+  rpc ExportTask (ExportTaskRequest) returns (ExportTaskReply);
+  rpc GenerateStoryboard (GenerateStoryboardRequest) returns (GenerateStoryboardReply);
+  rpc GetSceneProcessingStatus (GetSceneProcessingStatusRequest) returns (GetSceneProcessingStatusReply);
+  rpc DeleteTask (DeleteTaskRequest) returns (DeleteTaskReply);
+  rpc DownloadFrame (DownloadFrameRequest) returns (DownloadFrameReply);
+  rpc ListNotifications (ListNotificationsRequest) returns (ListNotificationsReply);
+  rpc MarkNotificationRead (MarkNotificationReadRequest) returns (MarkNotificationReadReply);
+  rpc MarkAllNotificationsRead (MarkAllNotificationsReadRequest) returns (MarkAllNotificationsReadReply);
+  rpc ListImageStyles (ListImageStylesRequest) returns (ListImageStylesReply);
+  rpc CreateShot (CreateShotRequest) returns (Shot);
+  rpc UpdateShotScript (UpdateShotScriptRequest) returns (Shot);
+  rpc DeleteShot (DeleteShotRequest) returns (DeleteShotReply);
+}
+
+enum Status { STATUS_UNKNOWN = 0; STATUS_UPLOADED = 1; STATUS_PARSED = 2; STATUS_READY = 3; }
+enum QualityLevel { QUALITY_UNSET = 0; QUALITY_BAD = 1; QUALITY_OK = 2; QUALITY_GREAT = 3; }
+enum JobType {
+  JOB_TYPE_UNKNOWN = 0;
+  JOB_TYPE_PARSE = 1;
+  JOB_TYPE_STORYBOARD_TEXT = 2;
+  JOB_TYPE_IMAGE_SKETCH = 3;
+  JOB_TYPE_IMAGE_COLOR = 4;
+  JOB_TYPE_IMAGE_FINAL = 5;
+  JOB_TYPE_EDIT_FRAME = 6;
+  JOB_TYPE_ANIMATE_FRAME = 7;
+  JOB_TYPE_EXPORT = 8;
+}
+enum JobStatus {
+  JOB_STATUS_UNKNOWN = 0;
+  JOB_STATUS_PENDING = 1;
+  JOB_STATUS_RUNNING = 2;
+  JOB_STATUS_SUCCEEDED = 3;
+  JOB_STATUS_FAILED = 4;
+}
+enum FrameJobType {
+  FRAME_JOB_TYPE_UNKNOWN = 0;
+  FRAME_JOB_TYPE_EDIT = 1;
+  FRAME_JOB_TYPE_ANIMATE = 2;
+}
+enum FrameJobStatus {
+  FRAME_JOB_STATUS_UNKNOWN = 0;
+  FRAME_JOB_STATUS_PENDING = 1;
+  FRAME_JOB_STATUS_RUNNING = 2;
+  FRAME_JOB_STATUS_SUCCEEDED = 3;
+  FRAME_JOB_STATUS_FAILED = 4;
+}
+enum ExportFormat {
+  EXPORT_FORMAT_UNKNOWN = 0;
+  EXPORT_FORMAT_PDF = 1;
+  EXPORT_FORMAT_ZIP = 2;
+  EXPORT_FORMAT_PNG_BUNDLE = 3;
+}
+enum ExportScope {
+  EXPORT_SCOPE_UNKNOWN = 0;
+  EXPORT_SCOPE_TASK = 1;
+  EXPORT_SCOPE_SCENE = 2;
+  EXPORT_SCOPE_SELECTED_FRAMES = 3;
+}
+enum ExportJobStatus {
+  EXPORT_JOB_STATUS_UNKNOWN = 0;
+  EXPORT_JOB_STATUS_PENDING = 1;
+  EXPORT_JOB_STATUS_RUNNING = 2;
+  EXPORT_JOB_STATUS_SUCCEEDED = 3;
+  EXPORT_JOB_STATUS_FAILED = 4;
+  EXPORT_JOB_STATUS_EXPIRED = 5;
+}
+
+message Task {
+  string id = 1;
+  string filename = 2;
+  string content_type = 3;
+  string source_url = 4;
+  Status status = 5;
+  string selected_scene_id = 6;
+  uint64 file_size = 7;
+  string file_hash = 8;
+  string deleted_at = 9;
+  uint32 scene_count = 10;
+  bool is_duplicate = 11;
+  string duplicate_task_id = 12;
+}
+message Shot {
+  string id = 1;
+  string scene_id = 2;
+  uint32 index = 3;
+  string description = 4;
+  string camera = 5;
+  string action = 6;
+  string notes = 7;
+  repeated string characters = 8;
+  repeated string locations = 9;
+  repeated string props = 10;
+  string tone = 11;
+  string visual_style = 12;
+  string time_of_day = 13;
+  int32 shot_duration = 14;
+  uint32 entities_version = 15;
+}
+
+message ShotScriptInput {
+  string description = 1;
+  string camera = 2;
+  string action = 3;
+  string notes = 4;
+  repeated string characters = 5;
+  repeated string locations = 6;
+  repeated string props = 7;
+  string tone = 8;
+  string visual_style = 9;
+  string time_of_day = 10;
+  int32 shot_duration = 11;
+}
+
+message Scene {
+  string id = 1;
+  string task_id = 2;
+  uint32 index = 3;
+  string title = 4;
+  string text = 5;
+  QualityLevel quality = 6;
+  repeated Shot shots = 7;
+  repeated string characters = 8;
+  repeated string locations = 9;
+  repeated string props = 10;
+  string tone = 11;
+  string visual_style = 12;
+  string time_of_day = 13;
+  uint32 entities_version = 14;
+}
+message Generation { string id = 1; string task_id = 2; string scene_id = 3; QualityLevel quality = 4; string image_url = 5; string storage_key = 6; }
+
+message Frame {
+  string id = 1;
+  string scene_id = 2;
+  uint32 index = 3;
+  string generation_id = 4;
+  string title = 5;
+  string description = 6;
+  string notes = 7;
+  string image_url = 8;
+  string previous_image_url = 9;
+  string author = 10;
+  string metadata = 11;
+  string created_at = 12;
+  string updated_at = 13;
+}
+
+message Job {
+  string id = 1;
+  string task_id = 2;
+  JobType job_type = 3;
+  JobStatus status = 4;
+  uint32 progress = 5;
+  string error = 6;
+  string result_url = 7;
+  string metadata = 8;
+  string created_at = 9;
+  string updated_at = 10;
+}
+
+message ParseRequest { string task_id = 1; }
+message ParseReply { Task task = 1; repeated Scene scenes = 2; string llm_mock_json = 3; }
+message GetTaskRequest { string task_id = 1; }
+
+message ListTasksRequest {
+  uint32 limit = 1;
+  uint32 offset = 2;
+  bool only_parsed = 3;
+}
+
+message ListTasksReply { repeated Task tasks = 1; }
+
+message ListScenesRequest { string task_id = 1; }
+message ListScenesReply { repeated Scene scenes = 1; }
+
+message SelectSceneRequest { string task_id = 1; string scene_id = 2; }
+message RateQualityRequest { string task_id = 1; string scene_id = 2; QualityLevel quality = 3; }
+
+message RequestGenerationRequest {
+  string task_id = 1;
+  string scene_id = 2;
+  QualityLevel quality = 3;
+  string style = 4;
+  repeated string shot_ids = 5;
+  bool regenerate_existing = 6;
+  string negative_prompt = 7;
+  int64 seed = 8;
+  double guidance = 9;
+}
+message GetGenerationsRequest { string task_id = 1; }
+message GetGenerationsReply { repeated Generation items = 1; }
+
+message CreateShotRequest {
+  string scene_id = 1;
+  string after_shot_id = 2;
+  ShotScriptInput shot = 3;
+  bool persist_entities = 4;
+  string author = 5;
+}
+message UpdateShotScriptRequest {
+  string shot_id = 1;
+  ShotScriptInput shot = 2;
+  string author = 3;
+}
+message DeleteShotRequest { string shot_id = 1; }
+message DeleteShotReply { bool deleted = 1; }
+
+message ExportTaskRequest {
+  string task_id = 1;
+  ExportFormat format = 2;
+  string scene_id = 3;
+  repeated string frame_ids = 4;
+  uint32 max_frames = 5;
+  uint32 ttl_seconds = 6;
+}
+message ExportTaskReply {
+  string artifact_url = 1;
+  string manifest_url = 2;
+  uint32 expires_in_seconds = 3;
+  uint32 frame_count = 4;
+  string artifact_key = 5;
+}
+message DeleteTaskRequest { string task_id = 1; }
+message DeleteTaskReply { bool deleted = 1; }
+message DownloadFrameRequest { string frame_id = 1; }
+message DownloadFrameReply {
+  string download_url = 1;
+  string storage_key = 2;
+  uint32 expires_in_seconds = 3;
+}
+
+message FrameInput {
+  string generation_id = 1;
+  string title = 2;
+  string description = 3;
+  string notes = 4;
+  string image_url = 5;
+  string previous_image_url = 6;
+  string author = 7;
+  string metadata = 8;
+}
+
+message CreateFrameRequest {
+  string scene_id = 1;
+  FrameInput frame = 2;
+}
+
+message InsertIntermediateFrameRequest {
+  string scene_id = 1;
+  string after_frame_id = 2;
+  FrameInput frame = 3;
+}
+
+message UpdateFrameMetaRequest {
+  string frame_id = 1;
+  FrameInput frame = 2;
+}
+
+message ListFramesRequest { string scene_id = 1; }
+message ListFramesReply { repeated Frame frames = 1; }
+
+message ReorderFramesRequest {
+  string scene_id = 1;
+  repeated string frame_ids = 2;
+}
+
+message FrameComment {
+  string id = 1;
+  string frame_id = 2;
+  string author = 3;
+  string message = 4;
+  string created_at = 5;
+  string updated_at = 6;
+}
+
+message FrameJob {
+  string id = 1;
+  FrameJobType job_type = 2;
+  FrameJobStatus status = 3;
+  uint32 progress = 4;
+  string task_id = 5;
+  string scene_id = 6;
+  string generation_id = 7;
+  string frame_id = 8;
+  string author = 9;
+  string request_payload = 10;
+  string result_url = 11;
+  string artifact_storage_key = 12;
+  string error = 13;
+  string created_at = 14;
+  string updated_at = 15;
+}
+
+message FrameJobEvent {
+  string id = 1;
+  string job_id = 2;
+  FrameJobStatus status = 3;
+  uint32 progress = 4;
+  string message = 5;
+  string created_at = 6;
+}
+
+message ExportJob {
+  string id = 1;
+  string task_id = 2;
+  string scene_id = 3;
+  repeated string frame_ids = 4;
+  ExportFormat format = 5;
+  ExportScope scope = 6;
+  QualityLevel quality = 7;
+  ExportJobStatus status = 8;
+  uint32 progress = 9;
+  string artifact_url = 10;
+  string artifact_storage_key = 11;
+  string error = 12;
+  string created_at = 13;
+  string updated_at = 14;
+  uint32 ttl_seconds = 15;
+}
+
+message ListFrameCommentsRequest { string frame_id = 1; }
+message ListFrameCommentsReply { repeated FrameComment comments = 1; }
+
+message CreateFrameCommentRequest {
+  string frame_id = 1;
+  string author = 2;
+  string message = 3;
+}
+
+message DeleteFrameCommentRequest { string comment_id = 1; }
+message DeleteFrameCommentReply {}
+
+message EditFrameRequest {
+  string task_id = 1;
+  string scene_id = 2;
+  string frame_id = 3;
+  string generation_id = 4;
+  string prompt = 5;
+  repeated string add_objects = 6;
+  repeated string remove_objects = 7;
+  string negative_prompt = 8;
+  uint32 seed = 9;
+  string author = 10;
+}
+
+message AnimateFrameRequest {
+  string task_id = 1;
+  string scene_id = 2;
+  string frame_id = 3;
+  string generation_id = 4;
+  string prompt = 5;
+  string movement = 6;
+  string duration = 7;
+  string format = 8;
+  string author = 9;
+}
+
+message GetFrameJobRequest { string job_id = 1; }
+
+message ListFrameJobsRequest {
+  string task_id = 1;
+  string scene_id = 2;
+  string generation_id = 3;
+  FrameJobType job_type = 4;
+  FrameJobStatus status = 5;
+  uint32 limit = 6;
+  uint32 offset = 7;
+}
+
+message ListFrameJobsReply { repeated FrameJob jobs = 1; }
+
+message ListFrameJobEventsRequest { string job_id = 1; }
+message ListFrameJobEventsReply { repeated FrameJobEvent events = 1; }
+
+message CreateExportJobRequest {
+  string task_id = 1;
+  string scene_id = 2;
+  repeated string frame_ids = 3;
+  ExportFormat format = 4;
+  ExportScope scope = 5;
+  QualityLevel quality = 6;
+}
+
+message GetExportJobRequest { string export_job_id = 1; }
+
+message ListExportJobsRequest {
+  string task_id = 1;
+  string scene_id = 2;
+  ExportFormat format = 3;
+  ExportScope scope = 4;
+  ExportJobStatus status = 5;
+  uint32 limit = 6;
+  uint32 offset = 7;
+}
+
+message ListExportJobsReply { repeated ExportJob jobs = 1; }
+
+message DownloadExportRequest { string export_job_id = 1; }
+message DownloadExportReply { string download_url = 1; uint32 expires_in_seconds = 2; }
+
+message ImageStyle {
+  string id = 1;
+  string label = 2;
+  string prompt = 3;
+}
+
+message QualityProfile {
+  string id = 1;
+  string label = 2;
+  string description = 3;
+  uint32 width = 4;
+  uint32 height = 5;
+  uint32 num_inference_steps = 6;
+  double true_cfg_scale = 7;
+}
+
+message ListImageStylesRequest {}
+message ListImageStylesReply {
+  repeated ImageStyle styles = 1;
+  repeated QualityProfile quality_profiles = 2;
+}
+
+message ListJobsRequest {
+  uint32 limit = 1;
+  uint32 offset = 2;
+  string task_id = 3;
+  JobType job_type = 4;
+}
+
+message ListJobsReply {
+  repeated Job jobs = 1;
+}
+
+message GetJobRequest {
+  string job_id = 1;
+}
+
+message UpdateSceneEntitiesRequest {
+  string scene_id = 1;
+  repeated string characters = 2;
+  repeated string locations = 3;
+  repeated string props = 4;
+  string tone = 5;
+  string visual_style = 6;
+  string time_of_day = 7;
+  string updated_by = 8;
+}
+
+message ShotEntitiesPatch {
+  string shot_id = 1;
+  repeated string characters = 2;
+  repeated string locations = 3;
+  repeated string props = 4;
+  string tone = 5;
+  string visual_style = 6;
+  string time_of_day = 7;
+  int32 shot_duration = 8;
+  string updated_by = 9;
+}
+
+message BatchUpdateShotsRequest {
+  repeated ShotEntitiesPatch updates = 1;
+  string updated_by = 2;
+}
+
+message BatchUpdateShotsReply {
+  repeated Shot shots = 1;
+  repeated string missing_shot_ids = 2;
+}
+
+message SceneAuditEvent {
+  string id = 1;
+  string scene_id = 2;
+  string updated_by = 3;
+  string updated_at = 4;
+  repeated string characters = 5;
+  repeated string locations = 6;
+  repeated string props = 7;
+  string tone = 8;
+  string visual_style = 9;
+  string time_of_day = 10;
+  uint32 entities_version = 11;
+}
+
+message ShotAuditEvent {
+  string id = 1;
+  string shot_id = 2;
+  string scene_id = 3;
+  string updated_by = 4;
+  string updated_at = 5;
+  repeated string characters = 6;
+  repeated string locations = 7;
+  repeated string props = 8;
+  string tone = 9;
+  string visual_style = 10;
+  string time_of_day = 11;
+  int32 shot_duration = 12;
+  uint32 entities_version = 13;
+}
+
+message ListSceneAuditRequest {
+  string scene_id = 1;
+  uint32 limit = 2;
+  uint32 offset = 3;
+}
+
+message ListSceneAuditReply {
+  repeated SceneAuditEvent events = 1;
+}
+
+message ListShotAuditRequest {
+  string shot_id = 1;
+  uint32 limit = 2;
+  uint32 offset = 3;
+}
+
+message ListShotAuditReply {
+  repeated ShotAuditEvent events = 1;
+}
+
+message GenerateStoryboardRequest {
+  string scene_text = 1;
+  string scene_title = 2;
+  repeated string visual_tone = 3;
+  repeated string key_moments = 4;
+  uint32 desired_shots = 5;
+  string scene_id = 6;
+  repeated string characters = 7;
+  repeated string locations = 8;
+  repeated string props = 9;
+  string tone = 10;
+  string visual_style = 11;
+  string time_of_day = 12;
+  string updated_by = 13;
+  bool persist_entities = 14;
+}
+
+message GenerateStoryboardReply {
+  repeated string storyboard_json = 1;
+  string prompt = 2;
+  string raw_response = 3;
+}
+
+message GetSceneProcessingStatusRequest {
+  string scene_id = 1;
+}
+
+message GetSceneProcessingStatusReply {
+  bool is_storyboard_generating = 1;
+  bool is_image_generating = 2;
+  JobStatus storyboard_job_status = 3;
+  JobStatus image_job_status = 4;
+  uint32 storyboard_progress = 5;
+  uint32 image_progress = 6;
+}
+
+message Notification {
+  string id = 1;
+  string type = 2; // 'job_completed', 'job_failed', 'job_progress', 'system'
+  string title = 3;
+  string message = 4;
+  bool read = 5;
+  string related_job_id = 6;
+  string related_task_id = 7;
+  string related_scene_id = 8;
+  string created_at = 9;
+}
+
+message ListNotificationsRequest {
+  uint32 limit = 1;
+  uint32 offset = 2;
+  bool unread_only = 3;
+}
+
+message ListNotificationsReply {
+  repeated Notification notifications = 1;
+  uint32 unread_count = 2;
+}
+
+message MarkNotificationReadRequest {
+  string notification_id = 1;
+}
+
+message MarkNotificationReadReply {
+  bool success = 1;
+}
+
+message MarkAllNotificationsReadRequest {}
+
+message MarkAllNotificationsReadReply {
+  bool success = 1;
+}

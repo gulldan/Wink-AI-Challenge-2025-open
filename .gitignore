@@ -1,0 +1,26 @@
+build
+data
+tools
+# IDE
+.vscode/
+.venv
+.cache
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+*__pycache__/
+*.venv/
+.env
+
+# Docker images
+*.tar
+devops-*-latest.tar

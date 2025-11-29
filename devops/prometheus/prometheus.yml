@@ -1,0 +1,26 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: envoy
+    metrics_path: /stats/prometheus
+    static_configs:
+      - targets: ["envoy:9901"]
+
+  - job_name: redis
+    static_configs:
+      - targets: ["redis-exporter:9121"]
+
+  - job_name: parser-worker
+    honor_labels: true
+    scrape_timeout: 10s
+    static_configs:
+      - targets:
+          - "backend:9102"
+        labels:
+          service: parser-worker
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: "go_gc_duration_seconds.*"
+        action: drop

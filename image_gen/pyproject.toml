@@ -1,0 +1,30 @@
+[project]
+name = "qwen-inference-server"
+version = "0.1.0"
+description = "HTTP inference service for Qwen image generation and editing"
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.110.0,<1.0.0",
+    "granian>=1.4.2,<2.0.0",
+    "accelerate>=0.26.0,<1.0.0",
+    "torch>=2.2.0",
+    "huggingface-hub>=0.20.3,<1.0.0",
+    "pillow>=10.2.0",
+    "python-multipart>=0.0.9",
+    "pydantic>=2.6.0,<3.0.0",
+    "pydantic-settings>=2.1.0,<3.0.0",
+    "pyyaml>=6.0.1",
+    "cache-dit>=0.2.27,<0.3.0",
+    "peft>=0.10.0",
+    "diffusers",
+]
+
+[build-system]
+requires = ["setuptools>=68.0.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.uv]
+package = true
+
+[tool.uv.sources]
+diffusers = { git = "https://github.com/huggingface/diffusers" }

@@ -1,0 +1,86 @@
+{
+  "type": "json_schema",
+  "json_schema": {
+    "name": "storyboard_plan",
+    "strict": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "scene_ref": {
+          "type": "object",
+          "properties": {
+            "id": { "type": "string", "description": "Scene ID for reference" },
+            "prompt": { "type": "string", "description": "Main scene description prompt" },
+            "image_id": { "type": "string", "description": "Reference image ID" }
+          },
+          "required": ["id", "prompt", "image_id"],
+          "additionalProperties": false
+        },
+        "characters": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": { "type": "string" },
+              "name": { "type": "string" },
+              "prompt": { "type": "string" },
+              "image_id": { "type": "string" }
+            },
+            "required": ["id", "name", "prompt", "image_id"],
+            "additionalProperties": false
+          }
+        },
+        "shots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "shot_id": { "type": "string", "description": "Unique shot identifier" },
+              "description": { "type": "string", "description": "Shot description" },
+              "camera": { "type": "string", "description": "Camera angle/movement" },
+              "action": { "type": "string", "description": "Action happening in shot" },
+              "duration": { "type": "number", "description": "Shot duration in seconds" },
+              "characters": { 
+                "type": "array", 
+                "items": { "type": "string" },
+                "description": "List of character names present in this shot"
+              },
+              "locations": { 
+                "type": "array", 
+                "items": { "type": "string" },
+                "description": "List of location names for this shot"
+              },
+              "props": { 
+                "type": "array", 
+                "items": { "type": "string" },
+                "description": "List of props/objects in this shot"
+              },
+              "tone": { "type": "string", "description": "Emotional tone of the shot (e.g., tense, calm, dramatic)" },
+              "visual_style": { "type": "string", "description": "Visual style for this shot (e.g., cinematic, documentary, stylized)" },
+              "time_of_day": { "type": "string", "description": "Time of day (e.g., day, night, dawn, dusk)" },
+              "final_image_id": { "type": ["string", "null"] },
+              "steps": {
+                "type": ["array", "null"],
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "main_image_id": { "type": ["string", "null"] },
+                    "prompt": { "type": "string" },
+                    "result_image_id": { "type": ["string", "null"] },
+                    "aux_image_id": { "type": ["string", "null"] }
+                  },
+                  "required": ["prompt"],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": ["shot_id", "description", "camera", "action", "duration"],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["scene_ref", "characters", "shots"],
+      "additionalProperties": false
+    }
+  }
+}

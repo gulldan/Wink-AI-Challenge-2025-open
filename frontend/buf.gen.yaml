@@ -1,0 +1,16 @@
+version: v2
+inputs:
+  - directory: .
+    paths:
+      - proto
+plugins:
+  - remote: buf.build/bufbuild/es
+    out: src/api/generated
+    opt:
+      - target=ts
+      - import_extension=.ts
+  - remote: buf.build/connectrpc/es
+    out: src/api/generated
+    opt:
+      - target=ts
+      - import_extension=.ts

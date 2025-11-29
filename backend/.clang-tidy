@@ -1,0 +1,27 @@
+# .clang-tidy
+Checks: >
+  -*,
+  bugprone-*,
+  clang-analyzer-*,
+  modernize-*,
+  performance-*,
+  readability-*,
+  cppcoreguidelines-*,
+  google-*,
+  -readability-magic-numbers,
+  -readability-implicit-bool-conversion,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -google-readability-casting,
+  -google-runtime-references
+
+WarningsAsErrors: 'bugprone-*,clang-analyzer-*'
+
+HeaderFilterRegex: 'backend/(src|grpc|minio)/.*'
+
+FormatStyle: file
+
+CheckOptions:
+  - key: modernize-use-trailing-return-type.MinTypeNameLength
+    value: '8'
+  - key: readability-identifier-naming.NamespaceCase
+    value: CamelCase

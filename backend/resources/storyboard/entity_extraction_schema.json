@@ -1,0 +1,48 @@
+{
+  "type": "json_schema",
+  "json_schema": {
+    "name": "scene_entities",
+    "strict": true,
+    "schema": {
+      "type": "object",
+      "properties": {
+        "characters": {
+          "type": "array",
+          "description": "List of characters present or mentioned in the scene",
+          "items": {
+            "type": "string"
+          }
+        },
+        "locations": {
+          "type": "array",
+          "description": "List of locations where the scene takes place",
+          "items": {
+            "type": "string"
+          }
+        },
+        "props": {
+          "type": "array",
+          "description": "List of important objects or props in the scene",
+          "items": {
+            "type": "string"
+          }
+        },
+        "tone": {
+          "type": "string",
+          "description": "Emotional tone or atmosphere of the scene (e.g., tense, melancholic, dramatic, romantic)"
+        },
+        "visual_style": {
+          "type": "string",
+          "description": "Cinematic visual style or genre (e.g., film noir, cyberpunk, horror, realistic, sci-fi)"
+        },
+        "time_of_day": {
+          "type": "string",
+          "enum": ["day", "night", "dawn", "dusk", "morning", "evening", "afternoon"],
+          "description": "Time of day when the scene occurs"
+        }
+      },
+      "required": ["characters", "locations", "props", "tone", "visual_style", "time_of_day"],
+      "additionalProperties": false
+    }
+  }
+}

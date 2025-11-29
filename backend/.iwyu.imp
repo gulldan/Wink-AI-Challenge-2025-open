@@ -1,0 +1,13 @@
+# Include What You Use mapping file
+# Based on standard industry practices (Google/Chromium style)
+# 
+# This minimal configuration handles common third-party libraries.
+# IWYU is smart enough to handle most cases without mappings,
+# but protobuf/gRPC generated headers sometimes need help.
+
+# Protobuf generated headers
+# These are typically generated and should be included directly
+[
+  { include: ["<(.*)\\.pb\\.h>", private, "<$1.pb.h>", public ] },
+  { include: ["<(.*)\\.grpc\\.pb\\.h>", private, "<$1.grpc.pb.h>", public ] },
+]

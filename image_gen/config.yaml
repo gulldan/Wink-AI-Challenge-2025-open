@@ -1,0 +1,55 @@
+runtime:
+  gpu_device_id: 0
+  default_active_model: generate
+  switch_timeout_seconds: 120
+
+model_paths:
+  generate: Qwen/Qwen-Image
+  edit: Qwen/Qwen-Image-Edit-2509
+
+cache_dit:
+  enabled: true
+
+generate:
+  width: 1024
+  height: 1024
+  num_inference_steps: 40
+  true_cfg_scale: 4.0
+  negative_prompt: "low quality, blurry, noisy, low resolution, distorted perspective, cropped, cut off, extra limbs, extra fingers, extra arms, deformed hands, mangled hands, deformed face, asymmetrical eyes, watermark, logo, text, caption, user interface, frame, border, camera, tripod, filming equipment"
+
+edit:
+  width: null
+  height: null
+  num_inference_steps: 40
+  true_cfg_scale: 4.0
+  negative_prompt: "low quality, blurry, noisy, low resolution, distorted perspective, cropped, cut off, extra limbs, extra fingers, extra arms, deformed hands, mangled hands, deformed face, asymmetrical eyes, watermark, logo, text, caption, user interface, frame, border, camera, tripod, filming equipment"
+quality_profiles:
+  sketch:
+    label: "Скетч"
+    description: "Быстрый черно-белый превиз без текстур"
+    width: 768
+    height: 512
+    num_inference_steps: 25
+    true_cfg_scale: 3.5
+  color:
+    label: "Цветовой концепт"
+    description: "Средний прогон с цветом и текстурами"
+    width: 1024
+    height: 576
+    num_inference_steps: 40
+    true_cfg_scale: 5.5
+  final:
+    label: "Финальный кадр"
+    description: "Максимальная детализация и постобработка"
+    width: 1280
+    height: 720
+    num_inference_steps: 60
+    true_cfg_scale: 7.0
+
+lora:
+  enabled: true
+  model_id: "dx8152/Qwen-Edit-2509-Multiple-angles"
+  weight_name: "镜头转换.safetensors"
+  adapter_name: "angles"
+  default_weight: 1.0
+
