@@ -1,73 +1,43 @@
-# Wink AI Challenge 2025
+**English** · [Русский](README.ru.md)
 
-Команда Квадрицепс
+# Wink AI Challenge 2025 · From screenplay to storyboard
 
-Решение для превизуализации сценариев: пользователь загружает сценарий (PDF/DOCX), система разбивает его на сцены, позволяет генерировать шоты и визуальные кадры в разных уровнях качества, добавлять комментарии и экспортировать результат. Репозиторий содержит фронтенд (Bun/React), backend с воркерами и `docker-compose` окружение для офлайн-запуска.
+Our team, Kvadriceps, built a prototype for planning shots before filming. Upload a screenplay as a PDF or DOCX, choose a scene and break it into shots. The team can then review individual frames, compare versions and leave comments before exporting the storyboard.
 
----
+[User walkthrough](docs/user-flow.md) · [System architecture](docs/system-architecture.md) · [Deployment notes](docs/deploy.md) · [Wink AI Challenge](https://challenge.wink.ru/)
 
-## Ключевые возможности
-- **Полная автономность**: сценарий загружается локально, очередь `parse_jobs` и ParserWorker (Tika + EntityExtraction) разбивают документ на сцены и сущности без доступа к внешним сервисам.
-- **Интерактивный сториборд**: фронтенд показывает карточки сцен с извлечёнными персонажами, позволяет выбирать шоты и запускать генерацию кадров через `RequestGeneration` с мультивыбором и настройкой качества/стиля.
-- **Правки и коллаборация**: комментарии к кадрам, редактор правок (EditFrame) и Animator (AnimateFrame) работают поверх истории job, пользователь видит прогресс и может повторно генерировать кадры.
-- **Экспорт под ключ**: PDF/ZIP/PNG bundle собираются в очереди `export_jobs`, содержат комментарии, метаданные и ссылки; Notification Center и System Status показывают статусы задач.
-- **Офлайн профиль LLM**: docker compose поднимает sglang и image_gen на локальной машине (≤80 ГБ VRAM). Модели скачиваются единожды при первом старте профиль `llm`, после чего весь трафик остаётся внутри compose-сети без выходов в интернет.
+## One scene in three shots
 
-## Быстрый старт
+> The last train pulls away. A red umbrella is still on the bench. A station attendant picks it up.
+
+Here is a hand-written example of the decisions a crew can review together.
+
+| Shot | Framing | What to check |
+| --- | --- | --- |
+| 1 | Wide shot of the empty platform as the train leaves | Can we see the bench before the cut? |
+| 2 | Close-up of the red umbrella on the bench | Is the handle still pointing toward the tracks? |
+| 3 | Medium shot of the attendant lifting the umbrella | Does the attendant reach for the correct end of the umbrella? |
+
+For a note about the handle, open the second shot in the [scene preview](frontend/src/pages/ScenePreview.tsx), request a new version and compare it with the [earlier frames](frontend/src/features/scene-preview/components/GenerationGallery.tsx). The [export controls](frontend/src/features/scene-preview/hooks/useExportJobs.ts) let the team prepare the result for review.
+
+## How a scene becomes a frame
+
+- **Scene breakdown.** The React client uploads the document to the C++ backend over gRPC-Web. Apache Tika extracts the text. Background workers split it into scenes and identify the characters.
+- **Shot planning.** The language model follows a [prompt template](resources/storyboard/prompt_template.md) and returns a [structured plan](resources/storyboard/structured_output_schema.json). Each shot has an ID, a sequence of image operations and a reference to its final frame.
+- **Images and review.** The [Qwen Image service](image_gen/README.md) generates and edits frames. PostgreSQL tracks project data, MinIO stores files and Valkey manages job queues. The interface supports comments and PDF, ZIP or PNG export.
+
+## Before starting the services
+
+The [Compose file](devops/docker-compose.yml) is the best place to check which services actually start. With Docker Compose installed, run these commands from the repository root to list the base services and compare them with the language model profile. Neither command starts containers.
 
 ```bash
-# 1. запуск базового профиля
 cd devops
-docker compose --env-file ./dev.env up --build
-
-# 2. запуск с LLM и image_gen
-docker compose --env-file ./prod.env --profile llm up --build
+docker compose --env-file ./dev.env config --services
+docker compose --env-file ./dev.env --profile llm config --services
 ```
 
-- Фронтенд и API: `http://localhost:3000`
-- MinIO: `/minio/` (S3 API — `/minio/api/`)
-- Учётные данные по умолчанию (MinIO/Postgres): `kvadriceps / kvadriceps`
+The `llm` profile adds SGLang. The `ml-service` block is commented out. To render images, run the image service separately and point `ML_SERVICE_BASE_URL` at it. The [deployment guide](docs/deploy.md) recommends 80 GB of GPU memory when both models share a host. Some of its examples assume that both services are enabled.
 
-Полезные команды и переменные окружения описаны в `devops/README.md`.
+**Use a disposable test script on an isolated host.** The sample configuration publishes service ports and requests anonymous access to the MinIO bucket. Replace the sample credentials, restrict network access and make the bucket private before uploading confidential material.
 
-## User story (диаграмма состояний)
-
-```mermaid
-stateDiagram-v2
-    [*] --> Uploading : Сценарий выбран
-    Uploading --> Parsing : UploadService.finishUpload
-    Parsing --> SceneReady : ParserWorker записал сцены
-    SceneReady --> ShotLLM : Нажата «Запросить раскадровку»
-    ShotLLM --> ShotsReady : StoryboardService сохранил шоты
-    ShotsReady --> GeneratingImages : Нажата «Сгенерировать кадры»
-    GeneratingImages --> ImagesReady : image_job_worker завершил job
-    ImagesReady --> Exporting : Создан ExportJob
-    Exporting --> ExportReady : export_job_worker выдал файл
-    ImagesReady --> Editing : Переход в Editor/Animator
-    ExportReady --> [*]
-```
-
-Подробное описание шагов и диаграммы сервисов — в `docs/user-flow.md`.
-
-## Документация
-
-| Документ | Краткое содержание |
-| --- | --- |
-| `docs/user-flow.md` | Пошаговый сценарий пользователя, диаграмма состояний, упрощённая архитектура. |
-| `docs/system-architecture.md` | Техническое описание сервисов, очередей, RPC и хранилищ. |
-| `docs/hackathon-evidence.md` | Чеклист артефактов и действий перед защитой. |
-| `docs/export-collaboration-plan.md` | Экспорт и комментарии. |
-| `docs/image-gen-integration.md` | Очередь `image_jobs`, профили качества и воркеры. |
-| `docs/sla.md` + `docs/perf-tests.md` | Требования SLA и сценарии нагрузочных тестов. |
-| `docs/hackathon-gap-analysis.md` | Матрица рисков и план закрытия пробелов. |
-
-Полный перечень находится в `docs/README.md`. Внутренние рабочие заметки (`docs/remaining-tasks.md`) не предназначены для жюри.
-
-## Экспорт артефакта для организаторов
-1. Откройте сцену в `ScenePreview` и внизу страницы нажмите «Экспорт». Секция сразу показывает, какой формат выбран (PDF или ZIP) и что попадёт внутрь: PNG-кадры с названиями `shot_XX` + PDF-манифест с описаниями.
-2. После завершения `ExportJob` скачайте файл (кнопка `Скачать архив`). Для PDF доступна отдельная кнопка `Открыть PDF` — удобно проверить документ в браузере или быстро расшарить ссылку.
-3. Сохраните чек‑лист из UI: убедитесь, что PNG соответствуют сценарию, PDF заполнен, а процесс экспорта записан на видео-демо (требование организаторов).
-4. Готовый файл и ролик можно приложить к заявке одним архивом. В README и в UI подсказки совпадают, поэтому внешние инструкции не потребуются.
-
-## Презентация
-- [Обзорная презентация решения](https://gamma.app/docs/-rsak5vdjcaudlv5)
+[Infrastructure notes](devops/README.md) · [Backend](backend/) · [Frontend](frontend/) · [License](LICENSE)
